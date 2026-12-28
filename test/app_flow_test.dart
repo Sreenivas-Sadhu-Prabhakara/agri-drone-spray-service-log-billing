@@ -46,7 +46,11 @@ Future<LogStore> pumpApp(
 Future<void> tapText(WidgetTester tester, String text) async {
   final f = find.text(text);
   if (f.evaluate().isEmpty) {
-    await tester.scrollUntilVisible(f, 200, scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(
+      f,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
   }
   await tester.ensureVisible(f.last);
   await tester.pumpAndSettle();
@@ -57,7 +61,11 @@ Future<void> tapText(WidgetTester tester, String text) async {
 Future<void> enter(WidgetTester tester, String label, String value) async {
   final f = find.widgetWithText(TextField, label);
   if (f.evaluate().isEmpty) {
-    await tester.scrollUntilVisible(f, 200, scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(
+      f,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
   }
   await tester.ensureVisible(f.first);
   await tester.pumpAndSettle();
@@ -98,7 +106,10 @@ Future<void> runJob(WidgetTester tester) async {
   await enter(tester, 'Product 1: trade name *', 'Product A');
   await enter(tester, 'CIB&RC registration no. on the label', 'REG-A');
   await enter(tester, 'Quantity in tank *', '60');
-  await tapText(tester, 'I read each label: it is approved for drone application on this crop');
+  await tapText(
+    tester,
+    'I read each label: it is approved for drone application on this crop',
+  );
   await tapText(tester, 'End sortie and save');
 
   await tapText(tester, 'Record payment');
@@ -117,7 +128,9 @@ void main() {
   });
 
   for (final scale in [1.0, 1.3]) {
-    testWidgets('one job end to end at 390×844, text ×$scale, every screen', (tester) async {
+    testWidgets('one job end to end at 390×844, text ×$scale, every screen', (
+      tester,
+    ) async {
       final store = await pumpApp(tester, textScale: scale);
       await runJob(tester);
 
@@ -136,7 +149,12 @@ void main() {
       await tester.pumpAndSettle();
       await tapText(tester, 'Correct details');
       await enter(tester, 'Rate, ₹ per acre *', '700');
-      expect(find.text('This changes the bill from ₹811.20 to ₹873.60. Payments already recorded stay as they are.'), findsOneWidget);
+      expect(
+        find.text(
+          'This changes the bill from ₹811.20 to ₹873.60. Payments already recorded stay as they are.',
+        ),
+        findsOneWidget,
+      );
       await back(tester);
 
       await back(tester); // job → home
@@ -144,7 +162,11 @@ void main() {
       await tapText(tester, 'Logbook');
       expect(find.text('Product A'), findsOneWidget);
       final dose = find.textContaining('Product A: 60 ml = 48 ml/ac');
-      await tester.scrollUntilVisible(dose, 200, scrollable: find.byType(Scrollable).first);
+      await tester.scrollUntilVisible(
+        dose,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(dose, findsOneWidget);
       await back(tester);
       await tapText(tester, 'Backup & sync');
@@ -186,11 +208,18 @@ void main() {
     expect(tester.widget<FilledButton>(save).onPressed, isNull);
   });
 
-  testWidgets('an unreadable saved log is kept aside and stops recording', (tester) async {
-    SharedPreferences.setMockInitialValues({LogRepository.logKey: '[{"id":"x"'});
+  testWidgets('an unreadable saved log is kept aside and stops recording', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      LogRepository.logKey: '[{"id":"x"',
+    });
     final store = await pumpApp(tester);
     expect(find.textContaining('could not be read'), findsOneWidget);
-    expect(await store.append((o) => o.openJob('J', details())), contains('stopped'));
+    expect(
+      await store.append((o) => o.openJob('J', details())),
+      contains('stopped'),
+    );
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString(LogRepository.quarantineKey), '[{"id":"x"');
     expect(prefs.getString(LogRepository.logKey), '[{"id":"x"');

@@ -67,12 +67,15 @@ class _SortieFormState extends State<SortieForm> {
   }
 
   String? _parseError() {
-    if (parseMilli(area.text) == null)
+    if (parseMilli(area.text) == null) {
       return 'Area sprayed: acres with at most 3 decimals.';
-    if (int.tryParse(batteries.text.trim()) == null)
+    }
+    if (int.tryParse(batteries.text.trim()) == null) {
       return 'Batteries used: a whole number.';
-    if (parseMilli(water.text) == null)
+    }
+    if (parseMilli(water.text) == null) {
       return 'Water: litres with at most 3 decimals.';
+    }
     for (final r in rows) {
       if (parseMilli(r.qty.text) == null) {
         return 'Quantity of ${r.name.text.isEmpty ? 'each product' : r.name.text}: at most 3 decimals.';

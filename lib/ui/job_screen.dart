@@ -93,8 +93,9 @@ class JobScreen extends StatelessWidget {
     final err = await LogScope.read(
       context,
     ).notifier!.append((o) => o.voidRecord(subject, reason));
-    if (context.mounted && saved(context, err) && what == 'job')
+    if (context.mounted && saved(context, err) && what == 'job') {
       Navigator.pop(context);
+    }
   }
 
   @override
