@@ -2,6 +2,7 @@ import 'package:drone_spray_log/domain/billing.dart';
 import 'package:drone_spray_log/domain/geo.dart';
 import 'package:drone_spray_log/domain/log.dart';
 import 'package:drone_spray_log/domain/logbook.dart';
+import 'package:drone_spray_log/domain/ops.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';
@@ -255,5 +256,58 @@ void main() {
     final book = logbookOf(b.state);
     expect(book.rows, isEmpty);
     expect(book.openSorties, 1);
+  });
+
+  Payment pay(String job, int paise) => Payment(
+    jobId: job,
+    amountPaise: paise,
+    paidOn: '2026-12-28',
+    method: 'cash',
+    note: '',
+  );
+
+  test(
+    'a rate corrected down after payment: overpaid DRAFT, never "-₹ due"',
+    () {
+      final b = jobWithBoundary();
+      b.add((o) => o.recordPayment('P1', pay('J1', 81120))); // paid in full
+      b.add((o) => o.correctJob('J1', details(rate: 55000), 'agreed 550'));
+      final bill = billFor(b.state.job('J1')!);
+      expect(bill.amountPaise, 68640); // ₹550 × 1.248 ac
+      expect(bill.balancePaise, -12480);
+      expect(bill.isDraft, isTrue);
+      final text = billText(bill, operatorName: '');
+      expect(text, startsWith('*** DRAFT'));
+      expect(text, contains('Overpaid by ₹124.80: nothing is due'));
+      expect(text, isNot(contains('Balance due: -')));
+    },
+  );
+
+  test('one payment recorded on two phones is not netted off other dues', () {
+    final a = jobWithBoundary();
+    a.add((o) => o.openJob('J2', details(farmer: 'Farmer B')));
+    a.add(
+      (o) => o.setBoundary(
+        'J2',
+        const Boundary(method: AreaMethod.typed, milliAcres: 2000),
+      ),
+    );
+    final shared = [...a.entries];
+    a.add((o) => o.recordPayment('P-A', pay('J1', 81120)));
+    // Phone B never saw P-A and records the same cash again.
+    final onB = Ops(
+      replay(shared),
+      id: () => 'b-0001',
+      now: t0.add(const Duration(hours: 1)),
+    ).recordPayment('P-B', pay('J1', 81120));
+    final merged = replay([...a.entries, onB]);
+    final j1 = billFor(merged.job('J1')!);
+    expect(j1.paidPaise, 162240);
+    expect(j1.isDraft, isTrue);
+    expect(j1.notes.any((n) => n.message.contains('recorded twice')), isTrue);
+    final t = dueTotals(merged.jobs);
+    expect(t.due, 130000); // Farmer B still owes ₹1,300.00 in full
+    expect(t.overpaid, 81120);
+    expect(t.overpaidJobs, 1);
   });
 }

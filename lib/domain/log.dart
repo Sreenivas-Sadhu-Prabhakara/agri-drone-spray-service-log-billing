@@ -491,6 +491,34 @@ class LogState {
   static final LogState empty = LogState(const [], const [], const []);
 }
 
+/// Reads [e]'s payload with [f]. A field of the wrong type (a number sent as
+/// text) is a [FormatException] like any other damage, never a crash.
+T readPayload<T>(Entry e, T Function(Map<String, Object?>) f) {
+  try {
+    return f(e.data);
+  } on TypeError {
+    throw const FormatException('a field holds the wrong kind of value');
+  }
+}
+
+/// Throws [FormatException] when [e]'s payload cannot be read as its kind.
+void checkPayload(Entry e) {
+  switch (e.kind) {
+    case EntryKind.job:
+      readPayload(e, JobDetails.fromJson);
+    case EntryKind.boundary:
+      readPayload(e, Boundary.fromJson);
+    case EntryKind.sortieStart:
+      readPayload(e, SortieStart.fromJson);
+    case EntryKind.sortieEnd:
+      readPayload(e, SortieEnd.fromJson);
+    case EntryKind.payment:
+      readPayload(e, Payment.fromJson);
+    case EntryKind.voided:
+      break;
+  }
+}
+
 /// Replays [entries] into the state they describe. The result does not
 /// depend on the order entries arrive in: supersession is decided first,
 /// over the whole log, then live entries are applied in recording order.
@@ -542,7 +570,7 @@ LogState replay(List<Entry> entries) {
 
   T? read<T>(Entry e, T Function(Map<String, Object?>) f) {
     try {
-      return f(e.data);
+      return readPayload(e, f);
     } on FormatException catch (x) {
       problems.add('Entry ${e.id} could not be read: ${x.message}.');
       return null;

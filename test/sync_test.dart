@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:drone_spray_log/domain/billing.dart';
+import 'package:drone_spray_log/domain/geo.dart';
 import 'package:drone_spray_log/domain/log.dart';
 import 'package:drone_spray_log/domain/sync.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -97,4 +100,27 @@ void main() {
       expect(billFor(replay(merged).job('A-J')!).isDraft, isTrue);
     },
   );
+
+  test('a wrong-typed field is refused on import and never crashes replay', () {
+    final a = Book();
+    a.add((o) => o.openJob('J1', details()));
+    a.add(
+      (o) => o.setBoundary(
+        'J1',
+        Boundary.fromMeasure(measureBoundary(rectangle())),
+      ),
+    );
+    final raw = jsonDecode(exportLog(a.entries, t0)) as Map<String, Object?>;
+    final points =
+        ((raw['entries'] as List)[1] as Map)['data']['points'] as List;
+    (points[0] as Map)['lat'] = '12.52'; // still valid JSON, wrong type
+    final text = jsonEncode(raw);
+    expect(() => readExport(text), throwsFormatException);
+
+    // A log already holding such an entry opens, and says what is wrong.
+    final bad = Entry.fromJson((raw['entries'] as List)[1]);
+    final s = replay([a.entries[0], bad]);
+    expect(s.job('J1')!.boundary, isNull);
+    expect(s.problems.single, contains('could not be read'));
+  });
 }

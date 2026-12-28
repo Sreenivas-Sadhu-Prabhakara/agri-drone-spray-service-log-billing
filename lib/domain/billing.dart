@@ -125,15 +125,54 @@ Bill billFor(JobView j) {
   if (done.isEmpty) {
     notes.add(const BillNote('No sortie has been logged on this job.'));
   }
+  final amount = b == null
+      ? null
+      : amountFor(j.details.ratePaisePerAcre, b.milliAcres);
+  // Reached by a rate or area corrected down after payment, or one payment
+  // recorded on two phones and merged: never a final bill, never a credit.
+  if (amount != null && paid > amount) {
+    notes.add(
+      BillNote(
+        'Payments are ${formatRupees(paid - amount)} more than this bill. '
+        'A payment may be recorded twice (two phones?), or the rate or area '
+        'was corrected down after it was paid. Void the wrong payment, or '
+        'refund the farmer.',
+        blocking: true,
+      ),
+    );
+  }
   return Bill(
     job: j,
     billedMilliAcres: b?.milliAcres,
-    amountPaise: b == null
-        ? null
-        : amountFor(j.details.ratePaisePerAcre, b.milliAcres),
+    amountPaise: amount,
     paidPaise: paid,
     sortieMilliAcres: sortieArea,
     notes: notes,
+  );
+}
+
+/// What all jobs still owe. An overpaid job is counted apart: money one
+/// farmer overpaid is never taken off what another farmer owes.
+({int due, int unknown, int overpaid, int overpaidJobs}) dueTotals(
+  List<JobView> jobs,
+) {
+  var due = 0, unknown = 0, overpaid = 0, overpaidJobs = 0;
+  for (final j in jobs) {
+    final bal = billFor(j).balancePaise;
+    if (bal == null) {
+      unknown++;
+    } else if (bal < 0) {
+      overpaid -= bal;
+      overpaidJobs++;
+    } else {
+      due += bal;
+    }
+  }
+  return (
+    due: due,
+    unknown: unknown,
+    overpaid: overpaid,
+    overpaidJobs: overpaidJobs,
   );
 }
 
@@ -205,6 +244,8 @@ String billText(Bill bill, {required String operatorName}) {
   line(
     bal == null
         ? 'Balance: not known until the area is recorded'
+        : bal < 0
+        ? 'Overpaid by ${formatRupees(-bal)}: nothing is due'
         : 'Balance due: ${formatRupees(bal)}',
   );
   line('-' * 44);

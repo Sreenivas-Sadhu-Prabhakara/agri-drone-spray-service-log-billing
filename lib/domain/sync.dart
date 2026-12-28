@@ -59,7 +59,18 @@ List<Entry> readExport(String text) {
   if (list.isEmpty) {
     throw const FormatException('The export holds no entries.');
   }
-  return [for (final e in list) Entry.fromJson(e)];
+  final entries = [for (final e in list) Entry.fromJson(e)];
+  for (final e in entries) {
+    try {
+      checkPayload(e);
+    } on FormatException catch (x) {
+      throw FormatException(
+        'Entry ${e.id} in the export cannot be read (${x.message}). The file '
+        'is damaged or was edited.',
+      );
+    }
+  }
+  return entries;
 }
 
 /// Adds every entry of [incoming] that [mine] does not already hold. An id

@@ -30,7 +30,9 @@ Part of [Open MSME](https://sreenivas-sadhu-prabhakara.github.io/openmsme/) · e
 - **Bill.** Rate × measured field area, in integer paise, rounded half up once. Payments are
   recorded against the bill, and a payment larger than the balance is refused. A job with no
   area has **no amount**, never ₹0. The bill is a **DRAFT** while a sortie is open, the area is
-  missing, a point was mocked, or the log holds two different corrections of one record. It also
+  missing, a point was mocked, the log holds two different corrections of one record, or the
+  payments add up to more than the bill (it then says "overpaid", and the home screen keeps that
+  apart from what other farmers owe). It also
   notes when the sorties add up to more or less than the field (beyond the GPS margin, or 2% when
   there is no margin). The bill is shared as plain text.
 - **Logbook.** Every ended sortie across all jobs, oldest first. Each chemical gets a total, with
@@ -46,8 +48,8 @@ Part of [Open MSME](https://sreenivas-sadhu-prabhakara.github.io/openmsme/) · e
   recording time is set by the app, separate from the work and payment dates you state.
 - **Backup & sync, without a server.** Export the whole log as text through the share sheet, then
   import it on another phone. Import only **adds** entries the phone has not seen. It refuses the
-  whole file if it is cut off, empty, miscounted, from another app, or holds an id whose content
-  differs from the same id on this phone. If two phones corrected the same record, the job shows
+  whole file if it is cut off, empty, miscounted, from another app, holds an entry it cannot read,
+  or holds an id whose content differs from the same id on this phone. If two phones corrected the same record, the job shows
   it and stays a draft until it is settled.
 
 Worked example (made up, also on the explainer page and in the tests): a field near Mandya,

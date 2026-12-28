@@ -220,6 +220,8 @@ class JobScreen extends StatelessWidget {
             'Balance due',
             bill.balancePaise == null
                 ? 'not known yet'
+                : bill.balancePaise! < 0
+                ? 'none: overpaid by ${formatRupees(-bill.balancePaise!)}'
                 : formatRupees(bill.balancePaise!),
           ),
           for (final p in j.payments)

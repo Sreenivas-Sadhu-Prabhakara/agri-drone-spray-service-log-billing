@@ -18,16 +18,7 @@ class HomeScreen extends StatelessWidget {
     final store = LogScope.of(context);
     final s = store.state;
     final open = [for (final j in s.jobs) ...j.openSorties.map((o) => (j, o))];
-    var due = 0;
-    var unknown = 0;
-    for (final j in s.jobs) {
-      final b = billFor(j);
-      if (b.balancePaise == null) {
-        unknown++;
-      } else {
-        due += b.balancePaise!;
-      }
-    }
+    final (:due, :unknown, :overpaid, :overpaidJobs) = dueTotals(s.jobs);
     return Scaffold(
       appBar: AppBar(
         title: const Text('Drone spray log'),
@@ -90,6 +81,11 @@ class HomeScreen extends StatelessWidget {
               '${unknown == 0 ? '' : ' + $unknown job(s) with no field area yet'}',
               style: Theme.of(context).textTheme.titleMedium,
             ),
+          if (overpaidJobs > 0)
+            Notice(
+              'Overpaid on $overpaidJobs job(s), by ${formatRupees(overpaid)} in all. '
+              'This is not taken off what others owe: open the job to fix it.',
+            ),
           if (s.jobs.isEmpty)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 12),
@@ -127,6 +123,8 @@ class _JobTile extends StatelessWidget {
         ? 'not billable yet'
         : b.balancePaise! == 0
         ? 'paid ${formatRupees(b.paidPaise)}'
+        : b.balancePaise! < 0
+        ? 'OVERPAID by ${formatRupees(-b.balancePaise!)}'
         : '${formatRupees(b.balancePaise!)} due';
     return Card(
       child: ListTile(
