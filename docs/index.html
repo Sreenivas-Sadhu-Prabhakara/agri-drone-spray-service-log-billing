@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Agri-drone spray service log &amp; per-acre billing app · Open MSME</title>
+<meta name="description" content="Free offline phone app for kisan-drone spray operators: walk a field's boundary with GPS, log each sortie's tank mix, batteries and area, and share a per-acre bill and a sortie-and-chemical logbook. Data stays on the phone.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<script src="assets/theme-init.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="./">
+      <span class="dot"></span>
+      <b>Open MSME</b>
+      <span class="tag">Drone spray log &amp; billing</span>
+    </a>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" data-themer type="button">Theme</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div class="eyebrow">Agriculture · India</div>
+      <h1>Agri-drone spray service log &amp; per-acre billing</h1>
+      <p class="lede">Drone operators spray dozens of fields a day for hire and keep the sorties, chemicals, area and payments on paper. When a farmer disputes the acreage there is nothing to show. This app measures the field by walking its boundary with the phone's GPS, logs every sortie with what was in the tank, and turns both into a per-acre bill and a running logbook.</p>
+      <div class="who">
+        <span class="pill">Kisan-drone operators, drone entrepreneurs, Namo Drone Didi SHGs</span>
+        <span class="pill reg">Drone Rules, 2021</span>
+        <span class="pill reg">Insecticides Act, 1968 (CIB&amp;RC)</span>
+        <span class="pill reg">SMAM records</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="card">
+      <div class="prose">
+        <h2>What it does</h2>
+        <p><strong>One job per field.</strong> Farmer, village, field, crop, work date, your rate per acre, and the drone's registration (UIN) and the pilot's Remote Pilot Certificate number, which every job needs. Rate, drone and pilot are copied into the job, so changing your defaults later never changes a past bill.</p>
+        <p><strong>Walk the boundary.</strong> Stand at a corner and tap <em>Mark point</em>, walk round the edge marking every corner and bend. The app works out the area on the WGS84 ellipsoid, shows how far the GPS accuracy alone could move it, refuses a crossed outline or fewer than three corners, and marks any point from a mock-location app. If the field cannot be walked you can type the area, and the bill then says it was typed and not measured.</p>
+        <p><strong>Log each sortie.</strong> Start it when the drone takes off and end it when it lands: area sprayed (as the controller reports it), batteries used, water, and each product in the tank with its CIB&amp;RC registration number and quantity. The app works out the dose, water and batteries per acre. You can copy the previous tank mix in one tap.</p>
+        <p><strong>Bill per acre.</strong> Rate &times; measured field area, rounded half up to the paisa, once. Payments are recorded against the bill. The bill is marked <strong>DRAFT</strong> while a sortie is open, the area is missing, a point was mocked, or two phones corrected the same record differently. It also warns when the sorties add up to more, or less, than the field measured.</p>
+        <p><strong>The logbook.</strong> Every sortie, oldest first, with date, times (IST), drone, pilot, farmer, field, area, batteries, water, products, doses and corrections. Each chemical gets a total, ml and g kept apart, and names typed two ways ("Product A", "product-a") are counted as one product with both spellings shown. Share it as CSV.</p>
+        <p><strong>Nothing is overwritten.</strong> The log is append-only. A correction is a new entry that names what it replaces and why, and voiding a record keeps it in the log. Every figure is worked out again from the entries.</p>
+
+        <h2>Worked example (made up)</h2>
+        <p>Farmer A's paddy field near Mandya, walked as four corners 0.0006&deg; of latitude by 0.0007&deg; of longitude apart. The names, numbers and product are invented for the example. Do not copy them.</p>
+        <ul>
+          <li>Area: 5,050.05&nbsp;m&sup2; &divide; 4,046.8564224&nbsp;m&sup2; per acre = 1.24789, so <strong>1.248 acres</strong> (0.5050&nbsp;ha). With 3&nbsp;m GPS accuracy at each corner and a 284.9&nbsp;m perimeter, the margin is &plusmn;&nbsp;0.211&nbsp;ac.</li>
+          <li>Bill: &#8377;650 &times; 1.248 = <strong>&#8377;811.20</strong>. Paid &#8377;500 by UPI, so &#8377;311.20 is due.</li>
+          <li>One sortie of 1.25&nbsp;ac with 2 batteries, 10&nbsp;L water and 60&nbsp;ml of Product A works out to 1.60 batteries, 8&nbsp;L and 48&nbsp;ml per acre.</li>
+        </ul>
+        <p>The bill the app shares:</p>
+<pre tabindex="0"><code>DRONE SPRAY SERVICE — BILL
+From: Example Drone Services
+Work date: 2026-12-28
+Farmer: Farmer A
+Crop: Paddy
+Drone UIN: UA-EXAMPLE-01 · Pilot: Pilot P (RPC RPC-EXAMPLE-01)
+--------------------------------------------
+Field area: 1.248 acres (0.5050 ha)
+  Measured by GPS walk, 4 points, ± 0.211 ac from GPS accuracy
+  1. 12.520000, 76.900000 ±3 m
+  2. 12.520000, 76.900700 ±3 m
+  3. 12.520600, 76.900700 ±3 m
+  4. 12.520600, 76.900000 ±3 m
+Rate: ₹650.00 per acre
+Amount: ₹650.00 × 1.248 acres = ₹811.20
+  (rounded half up to the paisa)
+Paid: ₹500.00
+  2026-12-28 ₹500.00 (UPI)
+Balance due: ₹311.20
+--------------------------------------------
+Sorties: 1, reported sprayed 1.250 ac
+  2026-12-28 09:06–09:20 IST · 1.250 ac · 2 batt
+     Product A (Reg. REG-A): 60 ml</code></pre>
+
+        <h2>The rules it works with</h2>
+        <ul>
+          <li><strong>Drone Rules, 2021</strong> (amended 2022 and 2023): the drone is registered with DGCA on Digital Sky and flown by a holder of a Remote Pilot Certificate. The app records the UIN and certificate number on every job. It does not check them, and it does not plan flights or check airspace zones.</li>
+          <li><strong>Insecticides Act, 1968</strong>, products registered by CIB&amp;RC, and CIB&amp;RC's standard operating procedure for drone application of pesticides. The app records each product's registration number and your statement that you read the label for drone use. It holds no list of approved products or doses, so check the current list yourself.</li>
+          <li><strong>SMAM</strong> (Sub-Mission on Agricultural Mechanization) and <strong>Namo Drone Didi</strong>: the logbook gives the sortie, area and chemical record a subsidy check asks for. The app does not work out any subsidy. Namo Drone Didi was approved only up to 2025-26, so confirm it for 2026-27.</li>
+        </ul>
+        <div class="note"><p><strong>The logbook and bill use this app's own working layout.</strong> They are not a prescribed DGCA, CIB&amp;RC or subsidy form. Check what your auditor or scheme office asks for before you submit them.</p></div>
+
+        <h2>Build &amp; run</h2>
+        <p>Flutter 3.44 or newer with Dart 3.12. Connect an Android phone, or start an emulator:</p>
+<pre tabindex="0"><code>git clone https://github.com/sreenivas-sadhu-prabhakara/agri-drone-spray-service-log-billing.git
+cd agri-drone-spray-service-log-billing
+flutter pub get
+flutter run            # on a phone: GPS needs real hardware
+flutter test           # area, billing, log replay, logbook, import, screens
+flutter build apk --release</code></pre>
+
+        <h2>What it stores, and "sync"</h2>
+        <p>One JSON document on the phone. No account, no server and no analytics. The app needs no internet and asks only for location, while you walk a field. There is <strong>no automatic sync</strong>, and two phones never update each other. <em>Backup &amp; sync</em> exports the whole log as text through your phone's share sheet, and importing it on another phone only adds entries that phone has not seen. Anyone who can unlock the phone, or who receives an export, can read farmers' names and numbers.</p>
+        <p>Related tools: <a href="https://sreenivas-sadhu-prabhakara.github.io/spray-diary-mrl-compliance-log/">Spray Diary &amp; MRL Compliance Log</a> (the grower's side) and <a href="https://sreenivas-sadhu-prabhakara.github.io/pesticide-dose-phi-calculator/">Pesticide Dose &amp; PHI Calculator</a>.</p>
+      </div>
+
+      <h2>Features</h2>
+      <div class="featgrid">
+        <div class="feat"><h3>GPS-walked area</h3><p>Ellipsoid-correct area, with the margin from GPS accuracy, crossed outlines refused and mock locations flagged.</p></div>
+        <div class="feat"><h3>Per-acre bill</h3><p>Integer paise with one rounding. No area means no amount, never a &#8377;0 bill.</p></div>
+        <div class="feat"><h3>Sortie log</h3><p>Start, end, area, batteries, water and tank mix, with doses and batteries per acre.</p></div>
+        <div class="feat"><h3>Chemical totals</h3><p>Per product, with ml and g kept apart. Look-alike names and missing registration numbers are flagged.</p></div>
+        <div class="feat"><h3>Append-only</h3><p>Corrections and voids carry a reason, and the originals stay in the log.</p></div>
+        <div class="feat"><h3>Offline, manual sync</h3><p>Export and import the log between your own phones. Import only adds.</p></div>
+      </div>
+
+      <div class="note">
+        <p><strong>What this app does not do.</strong> It does not verify a drone UIN, a pilot certificate or a product registration. It does not check that a chemical or dose is approved for drone use, compute GST or any subsidy, plan flights or check no-fly zones, or read the drone's own flight log. It cannot sync phones by itself. The sprayed area per sortie is the figure you type. Measured area is only as good as the phone's GPS, and the margin shown is a rough guide, not a survey. Acres and hectares only, no guntha or bigha. English only. The app has been tested with automated tests of the real screens, not yet on a phone in a field.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · open-source tool for MSMEs in India &amp; the Philippines · MIT</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>
