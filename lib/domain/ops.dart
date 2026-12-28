@@ -14,6 +14,18 @@ class Ops {
   final String Function() id;
   final DateTime now;
 
+  /// Every live (not superseded) entry of [kind] about [subject]. Normally
+  /// one; more when two phones corrected the same record, and a correction
+  /// must then supersede all of them to settle it.
+  List<String> _live(EntryKind kind, String subject) {
+    final gone = {for (final e in state.entries) ...e.supersedes};
+    return [
+      for (final e in state.entries)
+        if (e.kind == kind && e.subject == subject && !gone.contains(e.id))
+          e.id,
+    ];
+  }
+
   JobView _job(String jobId) =>
       state.job(jobId) ?? (throw const LogException('That job is not here.'));
 
@@ -40,7 +52,7 @@ class Ops {
   }
 
   Entry correctJob(String jobId, JobDetails d, String reason) {
-    final j = _job(jobId);
+    _job(jobId);
     final why = d.problem;
     if (why != null) throw LogException(why);
     return Entry(
@@ -49,7 +61,7 @@ class Ops {
       subject: jobId,
       recordedAt: now,
       data: d.toJson(),
-      supersedes: [j.entryId],
+      supersedes: _live(EntryKind.job, jobId),
       reason: _reason(reason),
     );
   }
@@ -60,15 +72,15 @@ class Ops {
     if (b.milliAcres <= 0) {
       throw const LogException('The field area must be more than 0.');
     }
-    final old = j.boundaryEntryId;
+    final old = _live(EntryKind.boundary, j.id);
     return Entry(
       id: id(),
       kind: EntryKind.boundary,
       subject: jobId,
       recordedAt: now,
       data: b.toJson(),
-      supersedes: old == null ? const [] : [old],
-      reason: old == null ? '' : _reason(reason),
+      supersedes: old,
+      reason: old.isEmpty ? '' : _reason(reason),
     );
   }
 
@@ -105,15 +117,15 @@ class Ops {
     }
     final why = end.problemAfter(s.start.startedAt);
     if (why != null) throw LogException(why);
-    final old = s.endEntryId;
+    final old = _live(EntryKind.sortieEnd, sortieId);
     return Entry(
       id: id(),
       kind: EntryKind.sortieEnd,
       subject: sortieId,
       recordedAt: now,
       data: end.toJson(),
-      supersedes: old == null ? const [] : [old],
-      reason: old == null ? '' : _reason(reason),
+      supersedes: old,
+      reason: old.isEmpty ? '' : _reason(reason),
     );
   }
 
@@ -155,16 +167,24 @@ class Ops {
           'nothing is left counted against a job that no longer exists.',
         );
       }
-      return _void(subject, [j.entryId, ?j.boundaryEntryId], why);
+      return _void(subject, [
+        ..._live(EntryKind.job, subject),
+        ..._live(EntryKind.boundary, subject),
+      ], why);
     }
     for (final job in state.jobs) {
       for (final s in job.sorties) {
         if (s.id == subject) {
-          return _void(subject, [s.startEntryId, ?s.endEntryId], why);
+          return _void(subject, [
+            ..._live(EntryKind.sortieStart, subject),
+            ..._live(EntryKind.sortieEnd, subject),
+          ], why);
         }
       }
       for (final p in job.payments) {
-        if (p.id == subject) return _void(subject, [p.entryId], why);
+        if (p.id == subject) {
+          return _void(subject, _live(EntryKind.payment, subject), why);
+        }
       }
     }
     throw const LogException('That record is not here, or is already voided.');

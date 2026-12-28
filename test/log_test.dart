@@ -242,6 +242,15 @@ void main() {
     final bill = billFor(b.state.job('J1')!);
     expect(bill.isDraft, isTrue);
     expect(bill.notes.first.message, contains('2 different versions'));
+
+    // One more correction settles it: it supersedes both versions.
+    final c = b.add(
+      (o) => o.correctJob('J1', details(rate: 70000), 'Settled: 700'),
+    );
+    expect(c.supersedes.toSet(), {'phoneA', 'phoneB'});
+    final settled = billFor(b.state.job('J1')!);
+    expect(settled.isDraft, isFalse);
+    expect(settled.amountPaise, 87360);
   });
 
   test('an entry that survives a JSON round trip is identical', () {
